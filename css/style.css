@@ -770,8 +770,27 @@ button {
   font-weight: 500;
 }
 
-.form-success[hidden] {
+.form-fail {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: 8px;
+  color: var(--color-error);
+  background-color: var(--color-bg);
+  font-weight: 500;
+}
+
+.form-success[hidden],
+.form-fail[hidden] {
   display: none;
+}
+
+.form-submit:disabled {
+  opacity: 0.7;
+  cursor: wait;
+  transform: none;
+  box-shadow: none;
 }
 
 /* ---------- 12. Footer ---------- */
