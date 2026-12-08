@@ -198,9 +198,9 @@ const renderFilters = () => {
   const container = $(".filters");
   const { status, activeFilter } = projectState;
 
-  // 성공 상태에서 언어가 2개 이상일 때만 필터를 보여준다
+  // 성공 상태에서 필터 표시
   const languages = getLanguages();
-  if (status !== "success" || languages.length <= 2) {
+  if (status !== "success") {
     container.innerHTML = "";
     return;
   }
