@@ -10,8 +10,6 @@ https://yhan1524.github.io/GN1-1/
 | :---: | :---: | :---: |
 | ![데스크톱 화면](images/screenshots/desktop.png) | ![모바일 화면](images/screenshots/mobile.png) | ![다크 모드 화면](images/screenshots/dark.png) |
 
-> 스크린샷은 `images/screenshots/` 폴더에 위 파일명으로 저장하세요.
-
 ---
 
 ## 🛠 사용 기술
