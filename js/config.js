@@ -24,9 +24,15 @@ const CONFIG = {
 
   // Hero 타이핑 효과 문구
   typingPhrases: [
-    "yhan1524"
+    "안녕하세요👋",
+    "Hello!",
+    "こんにちは !",
+    "Bonjour"
   ],
 
   // 폼 성공 메시지 표시 시간 (ms)
   successMessageDuration: 5000,
+
+  // 실제 이메일 보내기
+  formspreeEndpoint: "https://formspree.io/f/xdezkljp",
 };
