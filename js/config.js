@@ -24,9 +24,7 @@ const CONFIG = {
 
   // Hero 타이핑 효과 문구
   typingPhrases: [
-    "Frontend Developer",
-    "HTML · CSS · JavaScript",
-    "이벤트 → 상태 → 렌더링",
+    "yhan1524"
   ],
 
   // 폼 성공 메시지 표시 시간 (ms)

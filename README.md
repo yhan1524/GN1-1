@@ -1,10 +1,6 @@
 # 🧑‍💻 yhan1524 포트폴리오
 
-순수 HTML, CSS, JavaScript만으로 만든 반응형 포트폴리오 웹사이트입니다.
-React를 배우기 전에 **“이벤트 → 상태 변경 → DOM 업데이트”** 흐름을 직접 구현하며 익히는 것을 목표로 했습니다.
-
-- **배포 URL:** https://<GitHub아이디>.github.io/<저장소이름>/
-- **저장소 URL:** https://github.com/<GitHub아이디>/<저장소이름>
+https://yhan1524.github.io/GN1-1/
 
 ---
 

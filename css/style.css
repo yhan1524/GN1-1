@@ -388,13 +388,7 @@ button {
   line-height: 1.25;
 }
 
-.hero__name {
-  color: var(--color-primary);
-}
-
 .hero__typing {
-  font-family: var(--font-mono);
-  font-size: var(--fs-lg);
   color: var(--color-primary);
   min-height: 1.7em;
 }
