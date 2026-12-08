@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="yhan1524의 포트폴리오입니다." />
+  <title>yhan1524 | CodysseyGN Mariner Portfolio</title>
+
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml" />
+
+  <!-- 허용된 외부 리소스: Google Fonts, Font Awesome -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  />
+
+  <!-- 외부 스타일시트 -->
+  <link rel="stylesheet" href="css/style.css" />
+
+  <!-- 외부 JavaScript: defer로 HTML 파싱이 끝난 뒤 순서대로 실행 -->
+  <script src="js/config.js" defer></script>
+  <script src="js/utils.js" defer></script>
+  <script src="js/theme.js" defer></script>
+  <script src="js/nav.js" defer></script>
+  <script src="js/effects.js" defer></script>
+  <script src="js/projects.js" defer></script>
+  <script src="js/form.js" defer></script>
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">본문으로 바로가기</a>
+
+  <!-- ===================== Header / Navigation ===================== -->
+  <header class="site-header">
+    <nav class="nav container" aria-label="주요 메뉴">
+      <a class="nav__logo" href="#hero">&lt;Gildong /&gt;</a>
+
+      <div class="nav__actions">
+        <button
+          class="theme-toggle"
+          type="button"
+          aria-label="다크 모드로 전환"
+        >
+          <i class="fa-solid fa-moon" aria-hidden="true"></i>
+        </button>
+
+        <button
+          class="nav__toggle"
+          type="button"
+          aria-label="메뉴 열기"
+          aria-expanded="false"
+          aria-controls="nav-menu"
+        >
+          <span class="nav__bar"></span>
+          <span class="nav__bar"></span>
+          <span class="nav__bar"></span>
+        </button>
+      </div>
+
+      <ul class="nav__menu" id="nav-menu">
+        <li><a class="nav__link" href="#about">About</a></li>
+        <li><a class="nav__link" href="#skills">Skills</a></li>
+        <li><a class="nav__link" href="#projects">Projects</a></li>
+        <li><a class="nav__link" href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- ===================== Hero ===================== -->
+    <section class="hero" id="hero" aria-labelledby="hero-title">
+      <div class="container hero__inner">
+        <p class="hero__eyebrow">안녕하세요 👋</p>
+        <h1 class="hero__title" id="hero-title">
+          저는 <span class="hero__name">yhan1524</span>입니다.
+        </h1>
+        <p class="hero__typing" aria-live="polite">
+          <span class="typing-text"></span><span class="typing-cursor" aria-hidden="true">|</span>
+        </p>
+        <p class="hero__desc">
+          코디세이 경남 AI올인원 본과정의 여정을 시작하는
+          루키마리너 yhan1524 입니다.
+        </p>
+        <div class="hero__cta">
+          <a class="btn btn--primary" href="#projects">프로젝트 보기</a>
+          <a class="btn btn--ghost" href="#contact">연락하기</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== About ===================== -->
+    <section class="section" id="about" aria-labelledby="about-title">
+      <div class="container about">
+        <h2 class="section__title reveal" id="about-title">About</h2>
+        <div class="about__grid">
+          <figure class="about__figure reveal">
+            <img
+              class="about__img"
+              src="images/profile.svg"
+              alt="프로필 일러스트"
+              width="320"
+              height="320"
+            />
+          </figure>
+          <article class="about__content reveal">
+            <h3 class="about__subtitle">AI/SW 도구학습 중</h3>
+            <p>
+              AI/SW 비전공자 입니다. 열심히 공부해보아요
+            </p>
+            <p>
+              경남대학교 재학, 문화유산복원예술학과
+            </p>
+            <ul class="about__facts">
+              <li><i class="fa-solid fa-location-dot" aria-hidden="true"></i> 경남, 대한민국</li>
+              <li><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> 코디세이 AI 올인원 과정 수강 중</li>
+              <li><i class="fa-solid fa-heart" aria-hidden="true"></i> Chat GPT, Claude, Naeto</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== Skills ===================== -->
+    <section class="section section--alt" id="skills" aria-labelledby="skills-title">
+      <div class="container">
+        <h2 class="section__title reveal" id="skills-title">Skills</h2>
+        <ul class="skills">
+          <li class="skill reveal">
+            <i class="fa-solid fa-desktop skill__icon" aria-hidden="true"></i>
+            <h3 class="skill__name">Vibe Coding</h3>
+            <p class="skill__desc">AI와 함께 학습중</p>
+          </li>
+          <li class="skill reveal">
+            <i class="fa-brands fa-usb skill__icon" aria-hidden="true"></i>
+            <h3 class="skill__name">Python</h3>
+            <p class="skill__desc">기초 문법</p>
+          </li>
+          <li class="skill reveal">
+            <i class="fa-brands fa-git-alt skill__icon" aria-hidden="true"></i>
+            <h3 class="skill__name">Git / GitHub</h3>
+            <p class="skill__desc">버전 관리, GitHub Pages 배포</p>
+          </li>
+          <!-- 기존 작성 코드
+          <li class="skill reveal">
+            <i class="fa-brands fa-html5 skill__icon" aria-hidden="true"></i>
+            <h3 class="skill__name">HTML5</h3>
+            <p class="skill__desc">시맨틱 마크업, 접근성</p>
+          </li>
+          <li class="skill reveal">
+            <i class="fa-brands fa-css3-alt skill__icon" aria-hidden="true"></i>
+            <h3 class="skill__name">CSS3</h3>
+            <p class="skill__desc">Flexbox, Grid, 반응형, CSS 변수</p>
+          </li>
+          <li class="skill reveal">
+            <i class="fa-brands fa-js skill__icon" aria-hidden="true"></i>
+            <h3 class="skill__name">JavaScript</h3>
+            <p class="skill__desc">ES6+, DOM, 이벤트, fetch / async-await</p>
+          </li>
+        
+          <li class="skill reveal">
+            <i class="fa-brands fa-git-alt skill__icon" aria-hidden="true"></i>
+            <h3 class="skill__name">Git / GitHub</h3>
+            <p class="skill__desc">버전 관리, GitHub Pages 배포</p>
+          </li>
+          <li class="skill reveal">
+            <i class="fa-solid fa-universal-access skill__icon" aria-hidden="true"></i>
+            <h3 class="skill__name">Web Accessibility</h3>
+            <p class="skill__desc">label 연결, aria 속성, 키보드 사용</p>
+          </li>
+          <li class="skill reveal">
+            <i class="fa-brands fa-react skill__icon" aria-hidden="true"></i>
+            <h3 class="skill__name">React (학습 예정)</h3>
+            <p class="skill__desc">상태 → 렌더링 흐름의 확장</p>
+          </li>
+        -->
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===================== Projects (GitHub API) ===================== -->
+    <section class="section" id="projects" aria-labelledby="projects-title">
+      <div class="container">
+        <h2 class="section__title reveal" id="projects-title">Projects</h2>
+        <p class="section__lead reveal">
+          GitHub API에서 실시간으로 불러온 저장소 목록입니다.
+        </p>
+
+        <!-- 언어별 필터 버튼 (JS가 데이터 기반으로 생성) -->
+        <div class="filters" role="group" aria-label="언어별 프로젝트 필터"></div>
+
+        <!-- 로딩 / 에러 / 빈 상태 메시지 영역 -->
+        <div class="projects__status" aria-live="polite"></div>
+
+        <!-- 성공 시 카드 목록 -->
+        <div class="projects__grid"></div>
+      </div>
+    </section>
+
+    <!-- ===================== Contact ===================== -->
+    <section class="section section--alt" id="contact" aria-labelledby="contact-title">
+      <div class="container contact">
+        <h2 class="section__title reveal" id="contact-title">Contact</h2>
+        <p class="section__lead reveal">
+          협업 제안이나 궁금한 점이 있다면 편하게 남겨주세요.
+        </p>
+
+        <form class="contact-form reveal" novalidate>
+          <div class="form-field">
+            <label class="form-label" for="name">이름</label>
+            <input
+              class="form-input"
+              type="text"
+              id="name"
+              name="name"
+              autocomplete="name"
+              placeholder="홍 길동"
+              aria-describedby="name-error"
+              required
+            />
+            <p class="form-error" id="name-error"></p>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="email">이메일</label>
+            <input
+              class="form-input"
+              type="email"
+              id="email"
+              name="email"
+              autocomplete="email"
+              placeholder="you@example.com"
+              aria-describedby="email-error"
+              required
+            />
+            <p class="form-error" id="email-error"></p>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="message">메시지</label>
+            <textarea
+              class="form-input form-textarea"
+              id="message"
+              name="message"
+              rows="5"
+              placeholder="10자 이상 입력해주세요."
+              aria-describedby="message-error"
+              required
+            ></textarea>
+            <p class="form-error" id="message-error"></p>
+          </div>
+
+          <button class="btn btn--primary form-submit" type="submit">
+            <i class="fa-solid fa-paper-plane" aria-hidden="true"></i> 보내기
+          </button>
+
+          <p class="form-success" role="status" hidden>
+            <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+            메시지가 전송되었습니다. 곧 답장드릴게요!
+          </p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== Footer ===================== -->
+  <footer class="site-footer">
+    <div class="container footer__inner">
+      <p class="footer__copy">
+        &copy; <span class="footer__year">2026</span> yhan1524. All rights reserved.
+      </p>
+      <ul class="footer__social" aria-label="소셜 링크">
+        <li>
+          <a class="social-link" href="https://github.com/yhan1524" target="_blank" rel="noopener noreferrer" aria-label="GitHub (새 창)">
+            <i class="fa-brands fa-github" aria-hidden="true"></i>
+          </a>
+        </li>
+        <li>
+          <a class="social-link" href="yhan1524@gmail.com" aria-label="이메일 보내기">
+            <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </footer>
+
+  <!-- 스크롤 탑 버튼 -->
+  <button class="scroll-top" type="button" aria-label="맨 위로 이동">
+    <i class="fa-solid fa-arrow-up" aria-hidden="true"></i>
+  </button>
+</body>
+</html>

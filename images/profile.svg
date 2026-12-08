@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320" role="img" aria-labelledby="t">
+  <title id="t">프로필 일러스트</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e0e7ff"/>
+      <stop offset="1" stop-color="#c7d2fe"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="320" fill="url(#bg)"/>
+  <!-- 몸 -->
+  <path d="M70 320c0-62 40-104 90-104s90 42 90 104z" fill="#4f46e5"/>
+  <path d="M138 216h44l-22 34z" fill="#eef2ff"/>
+  <!-- 목 -->
+  <rect x="146" y="186" width="28" height="34" rx="10" fill="#f2c4a0"/>
+  <!-- 얼굴 -->
+  <circle cx="160" cy="140" r="58" fill="#f8d3b4"/>
+  <!-- 머리카락 -->
+  <path d="M102 136c-4-44 26-72 60-72 36 0 62 24 58 70-10-22-30-34-56-34-26 0-48 12-62 36z" fill="#1e293b"/>
+  <!-- 눈 -->
+  <circle cx="138" cy="146" r="6" fill="#1e293b"/>
+  <circle cx="182" cy="146" r="6" fill="#1e293b"/>
+  <!-- 안경 -->
+  <g fill="none" stroke="#1e293b" stroke-width="3">
+    <circle cx="138" cy="146" r="16"/>
+    <circle cx="182" cy="146" r="16"/>
+    <path d="M154 146h12"/>
+  </g>
+  <!-- 볼 -->
+  <circle cx="122" cy="168" r="7" fill="#f4a3a3" opacity=".6"/>
+  <circle cx="198" cy="168" r="7" fill="#f4a3a3" opacity=".6"/>
+  <!-- 입 -->
+  <path d="M146 172q14 14 28 0" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- 노트북 -->
+  <rect x="96" y="258" width="128" height="62" rx="6" fill="#334155"/>
+  <circle cx="160" cy="289" r="7" fill="#94a3b8"/>
+</svg>

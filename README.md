@@ -1,0 +1,203 @@
+# 🧑‍💻 yhan1524 포트폴리오
+
+순수 HTML, CSS, JavaScript만으로 만든 반응형 포트폴리오 웹사이트입니다.
+React를 배우기 전에 **“이벤트 → 상태 변경 → DOM 업데이트”** 흐름을 직접 구현하며 익히는 것을 목표로 했습니다.
+
+- **배포 URL:** https://<GitHub아이디>.github.io/<저장소이름>/
+- **저장소 URL:** https://github.com/<GitHub아이디>/<저장소이름>
+
+---
+
+## 📸 스크린샷
+
+| 데스크톱 | 모바일 | 다크 모드 |
+| :---: | :---: | :---: |
+| ![데스크톱 화면](images/screenshots/desktop.png) | ![모바일 화면](images/screenshots/mobile.png) | ![다크 모드 화면](images/screenshots/dark.png) |
+
+> 스크린샷은 `images/screenshots/` 폴더에 위 파일명으로 저장하세요.
+
+---
+
+## 🛠 사용 기술
+
+- **HTML5**: 시맨틱 마크업 (`header`, `nav`, `main`, `section`, `article`, `figure`, `footer`)
+- **CSS3**: CSS 변수, Flexbox, Grid, 미디어 쿼리(모바일 퍼스트), transition / animation
+- **JavaScript (ES6+)**: DOM API, 이벤트, `fetch` + `async/await`, Intersection Observer, localStorage
+- **외부 리소스 (허용 범위)**: Google Fonts (Noto Sans KR, JetBrains Mono), Font Awesome 아이콘
+- **API**: GitHub REST API `GET /users/{username}/repos`
+- **배포**: GitHub Pages
+
+---
+
+## 📁 폴더 구조
+
+```
+GN1-1/
+├── index.html          # 메인 페이지 (시맨틱 구조)
+├── css/
+│   └── style.css       # 전체 스타일 (변수 → 리셋 → 컴포넌트 → 미디어 쿼리)
+├── js/                 # 모두 defer로 연결, 아래 순서대로 실행
+│   ├── config.js       # 설정값 (GitHub 아이디, 스크롤 기준값 등)
+│   ├── utils.js        # $, $$, escapeHTML, formatDate, storage
+│   ├── theme.js        # 다크 모드
+│   ├── nav.js          # 햄버거 메뉴, 부드러운 스크롤, 스크롤 UI
+│   ├── effects.js      # 스크롤 애니메이션, 타이핑 효과
+│   ├── projects.js     # GitHub API 연동 + 언어 필터
+│   ├── form.js         # 폼 유효성 검사
+│   └── main.js         # 진입점 (init 호출)
+├── images/
+│   ├── profile.svg     # 프로필 이미지
+│   ├── favicon.svg
+│   └── screenshots/    # README용 스크린샷
+└── README.md
+```
+
+---
+
+## ⚙️ 기준값
+
+| 항목 | 값 | 설정 위치 |
+| --- | --- | --- |
+| 스크롤 탑 버튼 표시 | **300px** 이상 스크롤 | `CONFIG.scrollTopThreshold` |
+| 네비게이션 배경 변경 | **60px** 이상 스크롤 | `CONFIG.navScrollThreshold` |
+| 스크롤 애니메이션 임계값 | **0.2** (요소의 20%가 보일 때) | `CONFIG.revealThreshold` |
+| 반응형 브레이크포인트 | 768px(태블릿), 1024px(데스크톱) | `css/style.css` |
+| 폼 성공 메시지 표시 시간 | 5초 | `CONFIG.successMessageDuration` |
+
+---
+
+## ✨ 주요 기능
+
+### 필수 기능
+- **반응형 레이아웃**: 모바일 퍼스트, 768px / 1024px 브레이크포인트
+- **햄버거 메뉴**: 모바일에서 `classList.toggle('active')`로 열고 닫음 (메뉴 바깥 클릭, Esc로도 닫힘)
+- **부드러운 스크롤**: 앵커 클릭 시 `preventDefault()` 후 `scrollIntoView({ behavior: 'smooth' })`
+- **스크롤 탑 버튼**: 300px 이상에서 표시, 클릭 시 맨 위로 이동
+- **네비게이션 스타일 변경**: 60px 이상에서 헤더 배경과 그림자 적용
+- **다크 모드**: 토글 시 `<html data-theme="dark">` 전환, localStorage에 저장
+- **스크롤 애니메이션**: Intersection Observer(threshold 0.2)로 섹션이 나타날 때 fade-up
+- **폼 유효성 검사**: 필수값, 이메일 형식, 메시지 최소 길이 검증, 입력 필드 바로 아래 에러 표시
+- **GitHub API 연동**: 로딩 / 성공 / 에러(+재시도) / 빈 상태를 모두 UI로 표현, 403(레이트 리밋) 처리
+
+### 보너스 기능
+- **언어별 프로젝트 필터링**: `array.filter()` 사용
+- **타이핑 효과**: Hero 섹션 문구가 한 글자씩 써지고 지워짐
+- **시스템 다크 모드 감지**: 저장된 설정이 없으면 `prefers-color-scheme`를 따름
+- 현재 보고 있는 섹션의 메뉴 강조, `prefers-reduced-motion` 대응
+
+---
+
+## 🔁 상태 → 렌더링 흐름
+
+모든 기능은 같은 패턴을 따릅니다. **상태는 객체 하나에 모으고, 상태를 바꾸는 함수가 곧바로 render 함수를 호출합니다.**
+render 함수는 현재 상태만 보고 화면을 그립니다. React의 `setState → 리렌더링`과 같은 구조입니다.
+
+| # | 이벤트 | 상태 | 렌더링 |
+| --- | --- | --- | --- |
+| 1 | 다크 모드 버튼 `click` | `themeState.theme` | `renderTheme()`가 `data-theme`와 아이콘 변경 |
+| 2 | 페이지 로드 / 재시도 `click` | `projectState.status` (`loading`→`success`/`empty`/`error`) | `renderProjects()`가 스피너·카드·메시지 전환 |
+| 3 | 폼 `input` / `submit` | `formState.values`, `errors`, `touched` | `renderFormErrors()`가 에러 메시지 표시·숨김 |
+| 4 | 필터 버튼 `click` | `projectState.activeFilter` | `renderProjects()`가 걸러진 카드만 표시 |
+| 5 | 햄버거 `click` | `menuState.isOpen` | `renderMenu()`가 `.active` 토글 |
+| 6 | `scroll` | `scrollState.isScrolled`, `showScrollTop` | `renderScrollUI()`가 헤더·버튼 클래스 변경 |
+
+```js
+// projects.js: 상태를 바꾸는 유일한 통로
+const setProjectState = (patch) => {
+  Object.assign(projectState, patch); // 1) 상태 변경
+  renderProjects();                   // 2) 화면 업데이트
+};
+```
+
+---
+
+## 📚 학습 정리 (과제 목표)
+
+### 1. 시맨틱 태그를 사용한 이유와 구조 설계 기준
+- `div`는 의미가 없지만 `header`, `nav`, `main`, `section`, `article`, `footer`는 **역할**을 알려줍니다. 스크린리더는 이 태그로 페이지 구역을 이동할 수 있고, 검색 엔진은 핵심 내용을 파악합니다. 코드를 읽는 사람도 구조를 바로 이해할 수 있습니다.
+- 설계 기준
+  - 모든 페이지에 반복되는 상단·하단은 `header` / `footer`
+  - 주요 메뉴는 `nav`, 페이지 고유 내용은 `main` 하나로 감쌈
+  - 제목(`h2`)을 가진 주제 단위는 `section` (각 섹션에 `aria-labelledby`로 제목 연결)
+  - 그 자체로 독립적인 콘텐츠(프로젝트 카드, 자기소개 본문)는 `article`
+  - 제목은 `h1`(이름) → `h2`(섹션) → `h3`(카드) 순서를 지킴
+
+### 2. Flexbox vs Grid
+- **Flexbox는 1차원**(가로 또는 세로 한 줄) 정렬 도구입니다. 내용물 크기에 맞춰 공간을 나눌 때 좋습니다.
+  → 네비게이션(로고 왼쪽, 메뉴 오른쪽 `justify-content: space-between`), 버튼 그룹, 카드 내부 세로 배치
+- **Grid는 2차원**(행과 열) 레이아웃 도구입니다. 같은 크기의 칸을 반복해서 깔 때 좋습니다.
+  → 프로젝트 카드 `repeat(auto-fit, minmax(280px, 1fr))`, 스킬 목록, About의 이미지/텍스트 2열
+- `auto-fit + minmax` 덕분에 미디어 쿼리 없이도 화면 너비에 따라 1열 → 2열 → 3열로 바뀝니다.
+
+### 3. querySelector → addEventListener 흐름
+1. `$('.nav__toggle')`(= `document.querySelector`)로 요소를 찾고
+2. `addEventListener('click', handler)`로 “이 일이 생기면 이 함수를 실행해”라고 등록하면
+3. 사용자가 클릭할 때 브라우저가 `handler(event)`를 호출합니다.
+- HTML의 `onclick` 대신 `addEventListener`를 쓰면 HTML(구조)과 JS(동작)가 분리되고, 한 요소에 여러 핸들러를 붙일 수 있습니다.
+- 나중에 생기는 요소(재시도 버튼, 필터 버튼)는 **이벤트 위임**으로 부모 하나에만 리스너를 달고 `event.target.closest()`로 구분했습니다.
+
+### 4. 화살표 함수, 구조분해 할당, 배열 메서드
+- **화살표 함수**: 짧은 콜백을 간결하게 씁니다. `repos.filter((repo) => !repo.fork)`
+- **구조분해 할당**: 필요한 값만 꺼내 이름을 붙입니다. GitHub 응답의 `stargazers_count`를 `stars`로 바꿔 받는 등 데이터 형태를 정리할 때 유용합니다.
+  ```js
+  const toProject = ({ name, html_url: url, stargazers_count: stars }) => ({ name, url, stars });
+  ```
+- **map**: 데이터 배열 → HTML 문자열 배열 (`repos.map(projectCardTemplate).join('')`)
+- **filter**: 조건에 맞는 것만 남김 (포크 제외, 언어 필터)
+- **forEach**: 결과가 필요 없는 반복 작업 (관찰 대상 등록, 메뉴 링크 순회)
+- 반복문 대신 이 메서드를 쓰면 “무엇을 하려는지”가 코드에 드러나고, 원본 배열을 바꾸지 않습니다.
+
+### 5. fetch + async/await와 상태 UI
+```js
+setProjectState({ status: 'loading' });            // 1) 스피너
+try {
+  const response = await fetch(endpoint);
+  if (!response.ok) throw new Error(...);          // 2) 403/404는 직접 에러로 전환
+  const data = await response.json();
+  setProjectState({ status: repos.length ? 'success' : 'empty', repos }); // 3) 카드 or 빈 상태
+} catch (error) {
+  setProjectState({ status: 'error', errorMessage }); // 4) 에러 + 재시도 버튼
+}
+```
+- `fetch`는 404·403 응답이어도 실패(reject)하지 않기 때문에 `response.ok`를 직접 확인해야 합니다.
+- 403(레이트 리밋)일 때는 응답 헤더 `x-ratelimit-reset`을 읽어 언제 다시 시도할 수 있는지 안내합니다.
+- 외부 데이터를 `innerHTML`에 넣기 전에 `escapeHTML()`로 특수문자를 바꿔 XSS를 막았습니다.
+
+### 6. 이벤트 → 상태 변경 → DOM 업데이트
+다크 모드를 예로 들면:
+1. **이벤트**: 버튼 `click`
+2. **상태 변경**: `themeState.theme = 'dark'` + localStorage 저장
+3. **DOM 업데이트**: `renderTheme()`가 `data-theme="dark"`를 설정 → CSS 변수 값이 바뀌어 전체 색이 변경
+
+이벤트 핸들러에서 DOM을 직접 고치지 않고 **상태만 바꾸고 render에 맡기기 때문에**, 화면이 항상 상태와 일치합니다.
+새로고침 시에도 같은 `setTheme()`를 거치므로 초기 화면과 클릭 후 화면이 같은 코드로 그려집니다.
+
+---
+
+## 🚀 실행 & 배포
+
+### 로컬 실행
+1. VS Code에서 폴더 열기
+2. Live Server 확장 설치 → `index.html` 우클릭 → **Open with Live Server**
+
+### 내 정보로 바꾸기
+- `js/config.js`의 `githubUsername`을 본인 GitHub 아이디로 변경
+- `index.html`의 이름, 자기소개, 소셜 링크, `images/profile.svg` 교체
+
+### GitHub Pages 배포
+1. GitHub에 새 저장소를 만들고 이 폴더를 push
+   ```bash
+   git init
+   git add .
+   git commit -m "Initial portfolio"
+   git branch -M main
+   git remote add origin https://github.com/<아이디>/<저장소>.git
+   git push -u origin main
+   ```
+2. 저장소 **Settings → Pages → Build and deployment**
+3. Source: **Deploy from a branch**, Branch: **main / (root)** → Save
+4. 1~2분 뒤 `https://<아이디>.github.io/<저장소>/`에서 확인
+   (저장소 이름을 `<아이디>.github.io`로 하면 `https://<아이디>.github.io/`가 됩니다)
+
+### 주의
+- 인증 없는 GitHub API는 **시간당 60회**로 제한됩니다. 짧은 시간에 새로고침을 반복하면 에러 화면이 나오며, 이는 의도된 처리입니다.
