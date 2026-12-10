@@ -129,6 +129,8 @@ const setProjectState = (patch) => {
   - 그 자체로 독립적인 콘텐츠(프로젝트 카드, 자기소개 본문)는 `article`
   - 제목은 `h1`(이름) → `h2`(섹션) → `h3`(카드) 순서를 지킴
 
+스크린리더는 nav, section 같은 landmark를 목록으로 보여주고 그 사이를 이동할 수 있게 해 주는데, aria-label이나 aria-labelledby로 이름을 붙여 두면 같은 종류의 영역이 여러 개여도 "주요 메뉴", "Projects"처럼 구분되어 원하는 곳으로 바로 이동할 수 있습니다.
+
 ### 2. Flexbox vs Grid
 
 ![비교설명](images/screenshots/fbg.png)
