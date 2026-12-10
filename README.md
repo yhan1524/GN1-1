@@ -177,7 +177,8 @@ try {
 - 외부 데이터를 `innerHTML`에 넣기 전에 `escapeHTML()`로 특수문자를 바꿔 XSS를 막았습니다.
 
 ### 6. 이벤트 → 상태 변경 → DOM 업데이트
-다크 모드를 예로 들면:
+
+![흐름도](images/screenshots/gmfma.png)
 1. **이벤트**: 버튼 `click`
 2. **상태 변경**: `themeState.theme = 'dark'` + localStorage 저장
 3. **DOM 업데이트**: `renderTheme()`가 `data-theme="dark"`를 설정 → CSS 변수 값이 바뀌어 전체 색이 변경
