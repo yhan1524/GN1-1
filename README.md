@@ -179,9 +179,6 @@ try {
 ### 6. 이벤트 → 상태 변경 → DOM 업데이트
 
 ![흐름도](images/screenshots/gmfma.png)
-1. **이벤트**: 버튼 `click`
-2. **상태 변경**: `themeState.theme = 'dark'` + localStorage 저장
-3. **DOM 업데이트**: `renderTheme()`가 `data-theme="dark"`를 설정 → CSS 변수 값이 바뀌어 전체 색이 변경
 
 이벤트 핸들러에서 DOM을 직접 고치지 않고 **상태만 바꾸고 render에 맡기기 때문에**, 화면이 항상 상태와 일치합니다.
 새로고침 시에도 같은 `setTheme()`를 거치므로 초기 화면과 클릭 후 화면이 같은 코드로 그려집니다.
