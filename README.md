@@ -111,7 +111,7 @@ const setProjectState = (patch) => {
 - 시맨틱 태그: HTML 요소가 담고 있는 콘텐츠의 의미과 역할을 명확히 드러내는 태그
 - <dev>나 <span>처럼 이름만으론 기능을 알 수 없는 태그 대신 구조와 목적을 바로 파악할 수 있어요
 
-! [HTML 구조설명](images/screenshots/tlaosxlr.png)
+![HTML 구조설명](images/screenshots/tlaosxlr.png)
 
 | 태그명 | 목적 |
 | <nav> | 주요 내비게이션 메뉴나 링크 묶음 |
