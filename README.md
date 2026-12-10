@@ -130,6 +130,8 @@ const setProjectState = (patch) => {
   - 제목은 `h1`(이름) → `h2`(섹션) → `h3`(카드) 순서를 지킴
 
 ### 2. Flexbox vs Grid
+
+![비교설명](images/screenshots/fbg.png)
 - **Flexbox는 1차원**(가로 또는 세로 한 줄) 정렬 도구입니다. 내용물 크기에 맞춰 공간을 나눌 때 좋습니다.
   → 네비게이션(로고 왼쪽, 메뉴 오른쪽 `justify-content: space-between`), 버튼 그룹, 카드 내부 세로 배치
 - **Grid는 2차원**(행과 열) 레이아웃 도구입니다. 같은 크기의 칸을 반복해서 깔 때 좋습니다.
