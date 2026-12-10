@@ -114,6 +114,7 @@ const setProjectState = (patch) => {
 ![HTML 구조설명](images/screenshots/tlaosxlr.png)
 
 | 태그명 | 목적 |
+| --- | --- |
 | <nav> | 주요 내비게이션 메뉴나 링크 묶음 |
 | <main> | 문서의 핵심 콘텐츠 |
 | <article> | 독립적으로 배포하거나 재사용할 수 있는 콘텐츠 |
