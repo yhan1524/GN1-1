@@ -145,11 +145,134 @@ const setProjectState = (patch) => {
 
 
 ### 3. querySelector → addEventListener 흐름
-1. `$('.nav__toggle')`(= `document.querySelector`)로 요소를 찾고
-2. `addEventListener('click', handler)`로 “이 일이 생기면 이 함수를 실행해”라고 등록하면
-3. 사용자가 클릭할 때 브라우저가 `handler(event)`를 호출합니다.
-- HTML의 `onclick` 대신 `addEventListener`를 쓰면 HTML(구조)과 JS(동작)가 분리되고, 한 요소에 여러 핸들러를 붙일 수 있습니다.
-- 나중에 생기는 요소(재시도 버튼, 필터 버튼)는 **이벤트 위임**으로 부모 하나에만 리스너를 달고 `event.target.closest()`로 구분했습니다.
+
+#### 3-1. 기본 흐름
+
+```js
+// ① 요소 선택
+const button = document.querySelector(".theme-toggle");
+
+// ② 이벤트 등록: "이 요소에 click이 일어나면 이 함수를 실행해"
+button.addEventListener("click", (event) => {
+  // ③ 클릭할 때마다 브라우저가 이 함수를 호출하고, event 객체를 넘겨줌
+  console.log(event.target);
+});
+```
+
+| 단계 | 코드 | 역할 |
+|---|---|---|
+| ① 선택 | `querySelector(".선택자")` | CSS 선택자로 조건에 맞는 **첫 번째** 요소를 찾음 (없으면 `null`) |
+| ② 등록 | `addEventListener("이벤트", 함수)` | 이벤트 종류와 실행할 함수를 연결 (이 시점에는 실행되지 않음) |
+| ③ 실행 | 사용자 행동 → 브라우저가 함수 호출 | `event` 객체에 어떤 요소에서 무슨 일이 있었는지가 담김 |
+
+함수를 **지금 실행하는 것이 아니라 나중에 실행되도록 맡겨 두는 것**이 핵심이다. 그래서 `setTheme()`처럼 괄호를 붙여 넘기지 않고, 함수 자체를 넘긴다.
+
+---
+
+#### 3-2. 프로젝트에서 쓴 방식
+
+##### ① 요소 하나: 다크 모드 버튼 (`theme.js`)
+
+```js
+$(".theme-toggle").addEventListener("click", () => {
+  setTheme(themeState.theme === "dark" ? "light" : "dark");
+});
+```
+
+`$`는 `utils.js`에 만든 `document.querySelector`의 줄임 함수다.
+
+##### ② 요소 여러 개: 메뉴 링크 전체 (`nav.js`)
+
+```js
+$$('a[href^="#"]').forEach((link) => {
+  link.addEventListener("click", (event) => {
+    event.preventDefault();                       // 기본 동작(순간 이동) 막기
+    scrollToSection(link.getAttribute("href"));   // 부드러운 스크롤
+  });
+});
+```
+
+`querySelectorAll`은 조건에 맞는 요소를 모두 찾아 목록(NodeList)으로 돌려준다. 목록 자체에는 이벤트를 걸 수 없어서 `forEach`로 하나씩 등록한다.
+
+##### ③ 이벤트 위임: 나중에 생기는 버튼 (`projects.js`)
+
+```js
+$(".filters").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-filter]");  // 실제 클릭된 버튼 찾기
+  if (!button) return;                                   // 버튼 바깥 클릭은 무시
+  setProjectState({ activeFilter: button.dataset.filter });
+});
+```
+
+필터 버튼은 API 응답 뒤에 JS가 만들기 때문에 페이지가 처음 열릴 때는 없다. 그래서 항상 있는 부모(`.filters`)에 한 번만 등록하고, 이벤트가 부모까지 올라오는 성질(버블링)을 이용한다. 재시도 버튼도 같은 방식이다.
+
+##### ④ 폼: submit과 input (`form.js`)
+
+```js
+const form = $(".contact-form");
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();          // 페이지 새로고침 막기
+  // 검증 → 전송
+});
+
+form.addEventListener("input", (event) => {
+  const { name, value } = event.target;   // 어느 입력칸인지, 무엇을 입력했는지
+  formState.values[name] = value;
+});
+```
+
+##### ⑤ 문서와 창 전체: scroll, keydown
+
+```js
+window.addEventListener("scroll", updateScrollState, { passive: true });
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") setMenuOpen(false);
+});
+```
+
+세 번째 인자로 옵션을 줄 수 있다. `passive: true`는 이 핸들러가 스크롤을 막지 않는다고 브라우저에 알려서 스크롤 성능을 높인다.
+
+---
+
+#### 3-3. 프로젝트에서 다룬 이벤트
+
+| 이벤트 | 대상 | 용도 |
+|---|---|---|
+| `click` | 버튼, 링크 | 테마 전환, 메뉴 열기, 필터, 재시도, 맨 위로 |
+| `submit` | form | 폼 검증과 전송 |
+| `input` | form | 입력할 때마다 검증 |
+| `focusout` | form | 입력칸을 벗어나면 에러 표시 시작 |
+| `scroll` | window | 헤더 배경, 맨 위로 버튼 |
+| `keydown` | document | Esc로 메뉴 닫기 |
+| `change` | `matchMedia` | 시스템 다크 모드 변경 감지 |
+
+---
+
+#### 3-4. 왜 HTML의 onclick 대신 addEventListener인가
+
+```html
+<!-- ❌ 과제에서 금지 -->
+<button onclick="toggleTheme()">🌙</button>
+```
+
+- **역할 분리:** HTML은 구조만 담당하고, 동작은 JS 파일에 모인다.
+- **여러 개 등록:** 한 요소에 여러 함수를 걸 수 있다. `onclick`은 하나만 걸리고 새로 넣으면 덮어쓴다.
+- **옵션 사용:** `passive`, `once` 같은 옵션을 줄 수 있다.
+- **전역 함수가 필요 없음:** `onclick`은 함수가 전역에 있어야 찾을 수 있다.
+
+---
+
+#### 3-5. defer와의 관계
+
+```html
+<script src="js/main.js" defer></script>
+```
+
+`querySelector`는 이미 화면에 만들어진 요소만 찾을 수 있다. 스크립트가 HTML보다 먼저 실행되면 `null`이 나와서 `addEventListener`에서 에러가 난다. `defer`를 붙이면 HTML을 다 읽은 뒤에 실행되므로 요소를 항상 찾을 수 있다.
+
+
 
 ### 4. js 화살표 함수, 구조분해 할당, 배열 메서드
 - **화살표 함수**: 짧은 콜백을 간결하게 씁니다.
