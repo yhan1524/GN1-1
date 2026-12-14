@@ -283,6 +283,7 @@ $(".projects__status").addEventListener("click", (event) => {
 
 
 ### 6. 이벤트 → 상태 변경 → DOM 업데이트
+
 | 단계 | 	        하는 일          | 하지 않는 일 |
 | --- | --- | --- |
 | 이벤트 |	사용자 행동을 감지 (addEventListener)	| 화면을 직접 고치지 않음 |
@@ -291,8 +292,34 @@ $(".projects__status").addEventListener("click", (event) => {
 
 ![흐름도](images/screenshots/gmfma.png)
 
-이벤트 핸들러에서 DOM을 직접 고치지 않고 **상태만 바꾸고 render에 맡기기 때문에**, 화면이 항상 상태와 일치합니다.
-새로고침 시에도 같은 `setTheme()`를 거치므로 초기 화면과 클릭 후 화면이 같은 코드로 그려집니다.
+```js
+// ── 상태: 지금 테마는 무엇인가?
+const themeState = { theme: "light" };   // 'light' | 'dark'
+
+// ── DOM 업데이트: 상태를 보고 화면을 그림
+const renderTheme = () => {
+  const { theme } = themeState;
+  const isDark = theme === "dark";
+
+  document.documentElement.setAttribute("data-theme", theme); // <html data-theme="dark">
+  $(".theme-toggle i").classList.toggle("fa-moon", !isDark);   // 아이콘 🌙 ↔ ☀️
+  $(".theme-toggle i").classList.toggle("fa-sun", isDark);
+  $(".theme-toggle").setAttribute("aria-label", isDark ? "라이트 모드로 전환" : "다크 모드로 전환");
+};
+
+// ── 상태 변경: 바꾸고 → 저장하고 → 바로 렌더
+const setTheme = (nextTheme, { save = true } = {}) => {
+  themeState.theme = nextTheme;
+  if (save) storage.set(CONFIG.themeStorageKey, nextTheme);
+  renderTheme();
+};
+
+// ── 이벤트: 상태 변경 함수만 호출
+$(".theme-toggle").addEventListener("click", () => {
+  setTheme(themeState.theme === "dark" ? "light" : "dark");
+});
+
+```
 
 
 ---
