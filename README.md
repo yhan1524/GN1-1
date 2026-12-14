@@ -151,15 +151,25 @@ const setProjectState = (patch) => {
 - HTML의 `onclick` 대신 `addEventListener`를 쓰면 HTML(구조)과 JS(동작)가 분리되고, 한 요소에 여러 핸들러를 붙일 수 있습니다.
 - 나중에 생기는 요소(재시도 버튼, 필터 버튼)는 **이벤트 위임**으로 부모 하나에만 리스너를 달고 `event.target.closest()`로 구분했습니다.
 
-### 4. 화살표 함수, 구조분해 할당, 배열 메서드
+### 4. js 화살표 함수, 구조분해 할당, 배열 메서드
 - **화살표 함수**: 짧은 콜백을 간결하게 씁니다. `repos.filter((repo) => !repo.fork)`
 - **구조분해 할당**: 필요한 값만 꺼내 이름을 붙입니다. GitHub 응답의 `stargazers_count`를 `stars`로 바꿔 받는 등 데이터 형태를 정리할 때 유용합니다.
   ```js
   const toProject = ({ name, html_url: url, stargazers_count: stars }) => ({ name, url, stars });
   ```
 - **map**: 데이터 배열 → HTML 문자열 배열 (`repos.map(projectCardTemplate).join('')`)
+```js
+const nums = [1, 2, 3];
+const doubled = nums.map((n) => n * 2);   // [2, 4, 6]
+```
 - **filter**: 조건에 맞는 것만 남김 (포크 제외, 언어 필터)
 - **forEach**: 결과가 필요 없는 반복 작업 (관찰 대상 등록, 메뉴 링크 순회)
+
+|	  |결과| 길이|	콜백이 돌려주는 값|	용도|
+|---|---|---|---|
+|map|	원본과 같음|	바뀐 값	|변환|
+filter|	같거나 짧음|	true / false	|선택|
+|forEach|	결과 없음|	없음|	반복 작업만|
 - 반복문 대신 이 메서드를 쓰면 “무엇을 하려는지”가 코드에 드러나고, 원본 배열을 바꾸지 않습니다.
 
 ### 5. fetch + async/await와 상태 UI
