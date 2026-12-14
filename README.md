@@ -307,20 +307,47 @@ const renderTheme = () => {
   $(".theme-toggle").setAttribute("aria-label", isDark ? "라이트 모드로 전환" : "다크 모드로 전환");
 };
 
-// ── 상태 변경: 바꾸고 → 저장하고 → 바로 렌더
-const setTheme = (nextTheme, { save = true } = {}) => {
-  themeState.theme = nextTheme;
-  if (save) storage.set(CONFIG.themeStorageKey, nextTheme);
-  renderTheme();
+// ── 상태 변경: 바꾸고 → 저장하고 → 렌더
+const setTheme = (nextTheme) => {
+  themeState.theme = nextTheme;                              // 상태 변경
+  storage.set(CONFIG.themeStorageKey, nextTheme);            // 테마 저장
+  storage.set(SYSTEM_THEME_KEY, getSystemTheme());           // 그때의 시스템 테마도 저장
+  renderTheme();                                             // DOM 업데이트
 };
 
 // ── 이벤트: 상태 변경 함수만 호출
-$(".theme-toggle").addEventListener("click", () => {
-  setTheme(themeState.theme === "dark" ? "light" : "dark");
-});
+const initTheme = () => {
+  setTheme(getInitialTheme());                              // 이벤트 ①: 페이지 로드
+
+  $(".theme-toggle").addEventListener("click", () => {       // 이벤트 ②: 버튼 클릭
+    setTheme(themeState.theme === "dark" ? "light" : "dark");
+  });
+
+  darkQuery.addEventListener("change", () => {               // 이벤트 ③: 시스템 변경
+    setTheme(getSystemTheme());
+  });
+};
 
 ```
 
+### React
+```jsx
+const [theme, setTheme] = useState(getInitialTheme);          // 상태 (페이지 로드)
+
+useEffect(() => {                                             // 시스템 change 구독
+  const onChange = () => setTheme(getSystemTheme());
+  darkQuery.addEventListener("change", onChange);
+  return () => darkQuery.removeEventListener("change", onChange);
+}, []);
+
+useEffect(() => {                                             // 상태 → DOM, 저장
+  document.documentElement.dataset.theme = theme;
+  localStorage.setItem("portfolio-theme", theme);
+  localStorage.setItem("portfolio-theme-system", getSystemTheme());
+}, [theme]);
+
+<button onClick={() => setTheme(theme === "dark" ? "light" : "dark")} />  // 버튼 click
+```
 
 ---
 
