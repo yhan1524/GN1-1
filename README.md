@@ -131,6 +131,8 @@ const setProjectState = (patch) => {
 
 스크린리더는 nav, section 같은 landmark를 목록으로 보여주고 그 사이를 이동할 수 있게 해 주는데, aria-label이나 aria-labelledby로 이름을 붙여 두면 같은 종류의 영역이 여러 개여도 "주요 메뉴", "Projects"처럼 구분되어 원하는 곳으로 바로 이동할 수 있습니다.
 
+---
+
 ### 2. Flexbox vs Grid
 
 ![비교설명](images/screenshots/fbg.png)
@@ -143,6 +145,7 @@ const setProjectState = (patch) => {
 | 선택 | 한방향 레이아웃 구성<br> 정렬 및 간격분배가 균등해야할 때<br> 콘텐츠에 따라 크기가 자연스럽게 조정 | 복잡한 레이아웃 구성시<br> 전체 페이지 레이아웃 직관성<br> 요소의 정확한 위치지정 |
 | 사용 | 내비게이션바, 버튼그룹, 카드 내부요소 정렬 | 페이지 전체 틀, 대시보드, 갤러리 |
 
+---
 
 ### 3. querySelector → addEventListener 흐름
 
@@ -165,9 +168,9 @@ button.addEventListener("click", (event) => {
 | ② 등록 | `addEventListener("이벤트", 함수)` | 이벤트 종류와 실행할 함수를 연결 (이 시점에는 실행되지 않음) |
 | ③ 실행 | 사용자 행동 → 브라우저가 함수 호출 | `event` 객체에 어떤 요소에서 무슨 일이 있었는지가 담김 |
 
-함수를 **지금 실행하는 것이 아니라 나중에 실행되도록 맡겨 두는 것**이 핵심이다. 그래서 `setTheme()`처럼 괄호를 붙여 넘기지 않고, 함수 자체를 넘긴다.
+함수를 **지금 실행하는 것이 아니라 나중에 실행되도록 맡겨 두는 것**이 핵심입니다. 그래서 `setTheme()`처럼 괄호를 붙여 넘기지 않고, 함수 자체를 넘깁니다.
 
----
+
 
 #### 3-2. 프로젝트에서 쓴 방식
 
@@ -179,7 +182,7 @@ $(".theme-toggle").addEventListener("click", () => {
 });
 ```
 
-`$`는 `utils.js`에 만든 `document.querySelector`의 줄임 함수다.
+`$`는 `utils.js`에 만든 `document.querySelector`의 줄임 함수입니다.
 
 ##### ② 요소 여러 개: 메뉴 링크 전체 (`nav.js`)
 
@@ -192,7 +195,7 @@ $$('a[href^="#"]').forEach((link) => {
 });
 ```
 
-`querySelectorAll`은 조건에 맞는 요소를 모두 찾아 목록(NodeList)으로 돌려준다. 목록 자체에는 이벤트를 걸 수 없어서 `forEach`로 하나씩 등록한다.
+`querySelectorAll`은 조건에 맞는 요소를 모두 찾아 목록(NodeList)으로 돌려줍니다. 목록 자체에는 이벤트를 걸 수 없어서 `forEach`로 하나씩 등록합니다.
 
 ##### ③ 이벤트 위임: 나중에 생기는 버튼 (`projects.js`)
 
@@ -204,7 +207,7 @@ $(".filters").addEventListener("click", (event) => {
 });
 ```
 
-필터 버튼은 API 응답 뒤에 JS가 만들기 때문에 페이지가 처음 열릴 때는 없다. 그래서 항상 있는 부모(`.filters`)에 한 번만 등록하고, 이벤트가 부모까지 올라오는 성질(버블링)을 이용한다. 재시도 버튼도 같은 방식이다.
+필터 버튼은 API 응답 뒤에 JS가 만들기 때문에 페이지가 처음 열릴 때는 없습니다. 그래서 항상 있는 부모(`.filters`)에 한 번만 등록하고, 이벤트가 부모까지 올라오는 성질(버블링)을 이용한다. 재시도 버튼도 같은 방식입니다.
 
 ##### ④ 폼: submit과 input (`form.js`)
 
@@ -232,9 +235,9 @@ document.addEventListener("keydown", (event) => {
 });
 ```
 
-세 번째 인자로 옵션을 줄 수 있다. `passive: true`는 이 핸들러가 스크롤을 막지 않는다고 브라우저에 알려서 스크롤 성능을 높인다.
+세 번째 인자로 옵션을 줄 수 있습니다. `passive: true`는 이 핸들러가 스크롤을 막지 않는다고 브라우저에 알려서 스크롤 성능을 높입니다
 
----
+
 
 #### 3-3. 프로젝트에서 다룬 이벤트
 
@@ -248,7 +251,7 @@ document.addEventListener("keydown", (event) => {
 | `keydown` | document | Esc로 메뉴 닫기 |
 | `change` | `matchMedia` | 시스템 다크 모드 변경 감지 |
 
----
+
 
 #### 3-4. 왜 HTML의 onclick 대신 addEventListener인가
 
@@ -257,12 +260,12 @@ document.addEventListener("keydown", (event) => {
 <button onclick="toggleTheme()">🌙</button>
 ```
 
-- **역할 분리:** HTML은 구조만 담당하고, 동작은 JS 파일에 모인다.
-- **여러 개 등록:** 한 요소에 여러 함수를 걸 수 있다. `onclick`은 하나만 걸리고 새로 넣으면 덮어쓴다.
-- **옵션 사용:** `passive`, `once` 같은 옵션을 줄 수 있다.
-- **전역 함수가 필요 없음:** `onclick`은 함수가 전역에 있어야 찾을 수 있다.
+- **역할 분리:** HTML은 구조만 담당하고, 동작은 JS 파일에 모입니다.
+- **여러 개 등록:** 한 요소에 여러 함수를 걸 수 있습니다. `onclick`은 하나만 걸리고 새로 넣으면 덮어씁니다.
+- **옵션 사용:** `passive`, `once` 같은 옵션을 줄 수 있습니다.
+- **전역 함수가 필요 없음:** `onclick`은 함수가 전역에 있어야 찾을 수 있습니다.
 
----
+
 
 #### 3-5. defer와의 관계
 
@@ -270,9 +273,9 @@ document.addEventListener("keydown", (event) => {
 <script src="js/main.js" defer></script>
 ```
 
-`querySelector`는 이미 화면에 만들어진 요소만 찾을 수 있다. 스크립트가 HTML보다 먼저 실행되면 `null`이 나와서 `addEventListener`에서 에러가 난다. `defer`를 붙이면 HTML을 다 읽은 뒤에 실행되므로 요소를 항상 찾을 수 있다.
+`querySelector`는 이미 화면에 만들어진 요소만 찾을 수 있습니다. 스크립트가 HTML보다 먼저 실행되면 `null`이 나와서 `addEventListener`에서 에러가 납니다. `defer`를 붙이면 HTML을 다 읽은 뒤에 실행되므로 요소를 항상 찾을 수 있습니다.
 
-
+---
 
 ### 4. js 화살표 함수, 구조분해 할당, 배열 메서드
 - **화살표 함수**: 짧은 콜백을 간결하게 씁니다.
@@ -312,6 +315,8 @@ const evens = nums.filter((n) => n % 2 === 0);   // [2, 4]
 | filter |	같거나 짧음 |	true / false	| 선택 |
 | forEach |	결과 없음 |	없음 |	반복 작업만 |
 - 반복문 대신 이 메서드를 쓰면 “무엇을 하려는지”가 코드에 드러나고, 원본 배열을 바꾸지 않습니다.
+
+---
 
 ### 5. fetch + async/await와 상태 UI
 - 전체흐름
@@ -404,6 +409,7 @@ $(".projects__status").addEventListener("click", (event) => {
 - 네트워크 오류 구분: catch에서 TypeError가 오면 "네트워크 연결을 확인해주세요"로 바꿔서 보여줍니다.
 - 접근성: 상태 영역에 aria-live="polite"를 달아서 스크린리더가 로딩이나 에러 상태 변화를 읽어줍니다.
 
+---
 
 ### 6. 이벤트 → 상태 변경 → DOM 업데이트
 
