@@ -152,7 +152,21 @@ const setProjectState = (patch) => {
 - 나중에 생기는 요소(재시도 버튼, 필터 버튼)는 **이벤트 위임**으로 부모 하나에만 리스너를 달고 `event.target.closest()`로 구분했습니다.
 
 ### 4. js 화살표 함수, 구조분해 할당, 배열 메서드
-- **화살표 함수**: 짧은 콜백을 간결하게 씁니다. `repos.filter((repo) => !repo.fork)`
+- **화살표 함수**: 짧은 콜백을 간결하게 씁니다.
+```js
+// 일반 함수
+function add(a, b) {
+  return a + b;
+}
+
+// 화살표 함수
+const add = (a, b) => {
+  return a + b;
+};
+
+// 한 줄이면 {}와 return 생략 가능
+const add = (a, b) => a + b;
+```
 - **구조분해 할당**: 필요한 값만 꺼내 이름을 붙입니다. GitHub 응답의 `stargazers_count`를 `stars`로 바꿔 받는 등 데이터 형태를 정리할 때 유용합니다.
   ```js
   const toProject = ({ name, html_url: url, stargazers_count: stars }) => ({ name, url, stars });
@@ -163,6 +177,10 @@ const nums = [1, 2, 3];
 const doubled = nums.map((n) => n * 2);   // [2, 4, 6]
 ```
 - **filter**: 조건에 맞는 것만 남김 (포크 제외, 언어 필터)
+```js
+const nums = [1, 2, 3, 4];
+const evens = nums.filter((n) => n % 2 === 0);   // [2, 4]
+```
 - **forEach**: 결과가 필요 없는 반복 작업 (관찰 대상 등록, 메뉴 링크 순회)
 
 |	  | 결과 길이 |	콜백이 돌려주는 값 | 용도 |
@@ -173,20 +191,96 @@ const doubled = nums.map((n) => n * 2);   // [2, 4, 6]
 - 반복문 대신 이 메서드를 쓰면 “무엇을 하려는지”가 코드에 드러나고, 원본 배열을 바꾸지 않습니다.
 
 ### 5. fetch + async/await와 상태 UI
-```js
-setProjectState({ status: 'loading' });            // 1) 스피너
-try {
-  const response = await fetch(endpoint);
-  if (!response.ok) throw new Error(...);          // 2) 403/404는 직접 에러로 전환
-  const data = await response.json();
-  setProjectState({ status: repos.length ? 'success' : 'empty', repos }); // 3) 카드 or 빈 상태
-} catch (error) {
-  setProjectState({ status: 'error', errorMessage }); // 4) 에러 + 재시도 버튼
-}
+- 전체흐름
+```bash
+페이지 로드 / 재시도 클릭
+        ↓
+status: 'loading'  → 스피너 + "로딩 중..."
+        ↓  await fetch(...)
+   ┌────┴────────────┐
+ 응답 성공          응답 실패 / 네트워크 오류
+   ↓                  ↓
+데이터 있음? ─ 없음 → status: 'empty'  → "표시할 프로젝트가 없습니다"
+   ↓ 있음             status: 'error'  → "프로젝트를 불러올 수 없습니다" + 재시도 버튼
+status: 'success' → 카드 목록
 ```
-- `fetch`는 404·403 응답이어도 실패(reject)하지 않기 때문에 `response.ok`를 직접 확인해야 합니다.
+#### 5-1. 상태정의
+
+```js
+const projectState = {
+  status: "idle",   // 'loading' | 'success' | 'empty' | 'error'
+  repos: [],
+  activeFilter: "All",
+  errorMessage: "",
+};
+
+// 상태를 바꾸면 곧바로 화면을 다시 그림
+const setProjectState = (patch) => {
+  Object.assign(projectState, patch);
+  renderProjects();
+};
+```
+
+#### 5-2. fetch + async/await로 데이터 가져오기
+```js
+const fetchRepos = async () => {
+  setProjectState({ status: "loading" });              // ① 로딩 시작
+
+  try {
+    const response = await fetch(endpoint);           // ② 응답이 올 때까지 기다림
+
+    if (!response.ok) throw new Error(getErrorDetail(response)); // ③ 4xx/5xx는 직접 에러 처리
+
+    const data = await response.json();               // ④ JSON 변환도 비동기
+    const repos = data.filter((r) => !r.fork).map(toProject);
+
+    setProjectState({ status: repos.length ? "success" : "empty", repos }); // ⑤ 성공 / 빈 상태
+  } catch (error) {
+    setProjectState({ status: "error", errorMessage: error.message });    // ⑥ 실패
+  }
+};
+```
+
+#### 5-3. `fetch`는 404·403 응답이어도 실패(reject)하지 않기 때문에 `response.ok`를 직접 확인해야 합니다.
+```js
+const getErrorDetail = ({ status }) => {
+  if (status === 403) return "GitHub API 요청 한도(시간당 60회)를 초과했습니다.";
+  if (status === 404) return "GitHub 사용자를 찾을 수 없습니다.";
+  return `서버 응답 오류 (HTTP ${status})`;
+};
+```
+- fetch: 네트워크가 끊겼을 때만 에러로 받습니다.
 - 403(레이트 리밋)일 때는 응답 헤더 `x-ratelimit-reset`을 읽어 언제 다시 시도할 수 있는지 안내합니다.
-- 외부 데이터를 `innerHTML`에 넣기 전에 `escapeHTML()`로 특수문자를 바꿔 XSS를 막았습니다.
+- 404 요청한 페이지를 찾지 못할 때 반환됩니다
+
+#### 5-4. 상태 → UI 렌더링
+```js
+const renderProjects = () => {
+  const { status, errorMessage } = projectState;
+
+  if (status === "loading") { statusBox.innerHTML = statusTemplates.loading(); grid.innerHTML = ""; return; }
+  if (status === "error")   { statusBox.innerHTML = statusTemplates.error(errorMessage); grid.innerHTML = ""; return; }
+  if (status === "empty")   { statusBox.innerHTML = statusTemplates.empty(); grid.innerHTML = ""; return; }
+
+  statusBox.innerHTML = "";
+  grid.innerHTML = getVisibleRepos().map(projectCardTemplate).join("");
+};
+```
+
+#### 5-5. 재시도버튼
+```js
+$(".projects__status").addEventListener("click", (event) => {
+  if (event.target.closest('[data-action="retry"]')) fetchRepos();
+});
+```
+- 에러 화면의 버튼은 나중에 생기는 요소라서, 부모 요소에 이벤트를 한 번만 걸었습니다(이벤트 위임).
+- 버튼을 누르면 fetchRepos()가 다시 실행되어 loading부터 흐름이 반복됩니다.
+
+#### 5-6. 기타
+- XSS 방지: 저장소 설명 같은 외부 데이터는 escapeHTML()로 특수문자를 바꾼 뒤 innerHTML에 넣습니다.
+- 네트워크 오류 구분: catch에서 TypeError가 오면 "네트워크 연결을 확인해주세요"로 바꿔서 보여줍니다.
+- 접근성: 상태 영역에 aria-live="polite"를 달아서 스크린리더가 로딩이나 에러 상태 변화를 읽어줍니다.
+
 
 ### 6. 이벤트 → 상태 변경 → DOM 업데이트
 
