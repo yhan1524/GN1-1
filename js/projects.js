@@ -44,25 +44,78 @@ const toProject = ({
 }) => ({ id, name, description, url, homepage, language, stars, forks, updatedAt, topics });
 
 // HTTP 상태 코드별로 사용자에게 보여줄 설명
-const getErrorDetail = (response) => {
-  const { status, headers } = response;
+/* ---------------- 오류 응답 분석 ---------------- */
 
-  if (status === 403 || status === 429) {
-    const reset = headers.get("x-ratelimit-reset");
-    const resetTime = reset
-      ? new Date(Number(reset) * 1000).toLocaleTimeString("ko-KR", {
-          hour: "2-digit",
-          minute: "2-digit",
-        })
-      : null;
-    return resetTime
-      ? `GitHub API 요청 한도(시간당 60회)를 초과했습니다. ${resetTime} 이후 다시 시도해주세요.`
+// 유닉스 시간(초) → "오후 03:20" 형식
+const formatResetTime = (epochSeconds) =>
+  new Date(Number(epochSeconds) * 1000).toLocaleTimeString("ko-KR", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+// 오류 응답 본문에서 메시지 꺼내기
+// GitHub는 보통 { "message": "...", "documentation_url": "..." } 형태로 오류를 알려준다
+const readErrorMessage = async (response) => {
+  try {
+    const text = await response.text();
+    if (!text) return "";
+    try {
+      const { message = "" } = JSON.parse(text);
+      return String(message);
+    } catch {
+      // JSON이 아니면: HTML 오류 페이지는 버리고, 일반 텍스트만 앞부분 사용
+      return text.trim().startsWith("<") ? "" : text.slice(0, 200);
+    }
+  } catch {
+    return ""; // 본문을 읽지 못해도 안내는 계속
+  }
+};
+
+// 상태 코드별 기본 안내 문구
+const STATUS_HINTS = {
+  401: "GitHub 인증에 실패했습니다.",
+  403: "GitHub API 접근이 거부되었습니다.",
+  404: `GitHub 사용자 "${CONFIG.githubUsername}"을(를) 찾을 수 없습니다. js/config.js의 아이디를 확인해주세요.`,
+  422: "요청 형식이 올바르지 않습니다.",
+};
+
+// 응답 헤더와 본문을 분석해서 사용자에게 보여줄 오류 설명을 만든다
+const getErrorDetail = async (response) => {
+  const { status, headers } = response;
+  const remaining = headers.get("x-ratelimit-remaining");
+  const reset = headers.get("x-ratelimit-reset");
+  const retryAfter = headers.get("retry-after");
+
+  // ① 403 + 남은 요청 수 0 → 시간당 요청 한도 초과
+  if (status === 403 && remaining === "0") {
+    return reset
+      ? `GitHub API 요청 한도(시간당 60회)를 초과했습니다. ${formatResetTime(reset)} 이후 다시 시도해주세요.`
       : "GitHub API 요청 한도(시간당 60회)를 초과했습니다. 잠시 후 다시 시도해주세요.";
   }
-  if (status === 404) {
-    return `GitHub 사용자 "${CONFIG.githubUsername}"을(를) 찾을 수 없습니다. js/config.js의 아이디를 확인해주세요.`;
+
+  // ② 그 외에는 응답 본문을 읽어서 판단
+  const bodyMessage = await readErrorMessage(response);
+
+  // 짧은 시간에 요청이 몰릴 때 걸리는 2차 제한
+  // 429는 항상, 403은 retry-after 헤더나 본문의 "rate limit" 문구로 구분
+  const isSecondaryLimit =
+    status === 429 ||
+    (status === 403 && (retryAfter !== null || /rate limit/i.test(bodyMessage)));
+
+  if (isSecondaryLimit) {
+    const wait = retryAfter ? `${retryAfter}초 후` : "잠시 후";
+    return `짧은 시간에 요청이 너무 많았습니다. ${wait} 다시 시도해주세요.`;
   }
-  return `서버 응답 오류 (HTTP ${status})`;
+
+  const hint =
+    STATUS_HINTS[status] ??
+    (status >= 500
+      ? "GitHub 서버에 일시적인 문제가 있습니다. 잠시 후 다시 시도해주세요."
+      : "프로젝트 정보를 가져오지 못했습니다.");
+
+  return bodyMessage
+    ? `${hint} (HTTP ${status}: ${bodyMessage})`
+    : `${hint} (HTTP ${status})`;
 };
 
 const fetchRepos = async () => {
@@ -79,7 +132,7 @@ const fetchRepos = async () => {
     });
 
     // fetch는 4xx/5xx에서도 reject하지 않으므로 직접 확인해서 throw
-    if (!response.ok) throw new Error(getErrorDetail(response));
+    if (!response.ok) throw new Error(await getErrorDetail(response));
 
     const data = await response.json();
 
