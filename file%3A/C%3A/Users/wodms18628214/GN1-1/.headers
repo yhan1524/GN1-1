@@ -1,0 +1,11 @@
+[
+  {
+    "applyTo": "index.html",
+    "headers": [
+      {
+        "name": "header-name",
+        "value": "header value"
+      }
+    ]
+  }
+]
