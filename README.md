@@ -107,6 +107,8 @@ const setProjectState = (patch) => {
 
 ## 1. 시맨틱 태그를 사용한 이유와 구조 설계 기준
 
+![태그 비교](images/screenshots/tlaosxlr.png)
+
 ### 왜 시맨틱 태그인가
 
 `div`는 "상자"라는 뜻밖에 없지만, 시맨틱 태그는 그 영역이 **무슨 역할인지**를 알려준다.
