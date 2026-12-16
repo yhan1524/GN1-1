@@ -3,13 +3,7 @@
 https://yhan1524.github.io/GN1-1/
 
 ---
-
-## 📸 스크린샷
-
-| 데스크톱 | 모바일 | 다크 모드 |
-| :---: | :---: | :---: |
-| ![데스크톱 화면](images/screenshots/desktop.png) | ![모바일 화면](images/screenshots/mobile.png) | ![다크 모드 화면](images/screenshots/dark.png) |
-
+![동작영상](images/screenshots/webv.png)
 ---
 
 ## 🛠 사용 기술
@@ -505,5 +499,12 @@ useEffect(() => {                                             // 상태 → DOM,
 4. 1~2분 뒤 `https://<아이디>.github.io/<저장소>/`에서 확인
    (저장소 이름을 `<아이디>.github.io`로 하면 `https://<아이디>.github.io/`가 됩니다)
 
-### 주의
-- 인증 없는 GitHub API는 **시간당 60회**로 제한됩니다. 짧은 시간에 새로고침을 반복하면 에러 화면이 나오며, 이는 의도된 처리입니다.
+---
+
+## 📸 스크린샷
+
+| 데스크톱 | 모바일 | 다크 모드 |
+| :---: | :---: | :---: |
+| ![데스크톱 화면](images/screenshots/desktop.png) | ![모바일 화면](images/screenshots/mobile.png) | ![다크 모드 화면](images/screenshots/dark.png) |
+
+---
