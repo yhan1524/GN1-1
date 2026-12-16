@@ -3,7 +3,7 @@
 https://yhan1524.github.io/GN1-1/
 
 ---
-![동작영상](images/screenshots/webv.png)
+![동작영상](images/screenshots/webv.gif)
 ---
 
 ## 🛠 사용 기술
